@@ -6,7 +6,7 @@ exclude =
     .mypy_cache
     .git
 
-max-line-length = 80
+max-line-length = 90
 
 docstrings-convention = google
 

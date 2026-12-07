@@ -14,6 +14,7 @@ class VocabProcessor:
 		self.minus_token_id: int | None = None
 		self.dot_token_id: int | None = None
 		self.end_token_id: int | None = None
+		self.pipe_end_token_ids: Set[int] = set()
 
 		self.load_vocab()
 		self.extract_tokens()
@@ -44,3 +45,6 @@ class VocabProcessor:
 			
 			if token == "|":
 				self.end_token_id = token_id
+
+			if token.endswith("|"):
+				self.pipe_end_token_ids.add(token_id)

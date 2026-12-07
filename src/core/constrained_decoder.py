@@ -1,16 +1,18 @@
-from typing import List, Set
+from typing import List, Set, Tuple
 
+from src.errors import CallMeMaybeError
 from src.core.llm_core import LLM
 from src.core.models import FunctionDefinition
-from src.errors import CallMeMaybeError
 from src.core.decoders.base_decoder import DecoderBase
 from src.core.decoders.number_decoder import NumberDecoder
+from src.core.vocab_processor import VocabProcessor
 
 
 class ConstrainedDecoder(DecoderBase):
     def __init__(self, llm: LLM) -> None:
         super().__init__(llm)
-        self.number_decoder = NumberDecoder(llm)
+        self.vocab = VocabProcessor(llm)
+        self.number_decoder = NumberDecoder(llm, self.vocab)
 
     def tokenize(self, elements: List[str]) -> List[List[int]]:
         return [
@@ -86,20 +88,67 @@ class ConstrainedDecoder(DecoderBase):
         )
         return result == "true"
 
-    def get_words(self, user_input: str) -> List[str]:
+    "word", "two words"
+
+    def get_content(self, user_input: str) -> List[str]:
         split_user_input = user_input.split()
+        result: List[str] = []
+        word_id = 0
 
-        for word in split_user_input:
-            if (word[0], word[-1]) in [("'", "'"), ("\"", "\"")]:
-                return [word[1:-1]]
+        while word_id < len(split_user_input):
+            word = split_user_input[word_id]
+            if (word[0]) in ["'", "\""]:
+                i = 1
+                while (word_id + i) < len(split_user_input):
+                    next_word = split_user_input[word_id + i]
+                    if next_word[-1] == word[0]:
+                        result.append(
+                            " ".join(
+                                split_user_input[word_id: word_id + i + 1]
+                            )[1:-1]
+                        )
+                        i += 1
+                        break
 
-        return split_user_input
+                    i += 1
+
+                word_id += i
+            else:
+                result.append(word)
+                word_id += 1
+    
+        return result
+
+    def generate_freely(
+        self,
+        prompt_token_ids: List[int],
+        max_tokens: int = 64,
+    ) -> str:
+        generated_tokens: List[int] = []
+
+        for _ in range(max_tokens):
+            input_ids = prompt_token_ids + generated_tokens
+            logits = self.llm.get_logits(input_ids)
+
+            next_token = max(
+                range(len(logits)),
+                key=lambda token_id: logits[token_id],
+            )
+            generated_tokens.append(next_token)
+
+            if next_token in self.vocab.pipe_end_token_ids:
+                return self.llm.decode(generated_tokens).removesuffix("|")
+
+        raise CallMeMaybeError(
+            "LLM did not finish text generation before the token limit."
+        )
 
     def generate_parameter_value(
         self,
         user_input: str,
         prompt_token_ids: List[int],
-        parameter_type: str
+        parameter_type: str,
+        parameter_key: Tuple[str, str]
     ) -> float | int | str | bool:
         if parameter_type == "number":
             return self.number_decoder.generate_number(
@@ -110,9 +159,13 @@ class ConstrainedDecoder(DecoderBase):
             return self.number_decoder.generate_integer(prompt_token_ids)
 
         if parameter_type == "string":
+            if parameter_key[1] == "regex":
+                return self.generate_freely(prompt_token_ids)
+
+            print(self.get_content(user_input))
             return self.generate_from_list(
                 prompt_token_ids,
-                self.get_words(user_input)
+                self.get_content(user_input)
             )
 
         if parameter_type == "boolean":

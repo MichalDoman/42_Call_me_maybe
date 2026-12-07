@@ -1,4 +1,4 @@
-from pathlib import Path
+from typing import Any, Dict
 
 from src.core.prompt import prompt_function_name_build, prompt_parameters_build
 from src.core.parser import Parser
@@ -17,7 +17,7 @@ class App:
 
 	def run(self) -> None:
 		try:
-			for user_input in self.prompts:
+			for user_input in self.prompts[8:9]:
 				system_prompt = prompt_function_name_build(user_input.prompt, self.functions)
 				prompt_token_ids = self.llm.encode(system_prompt)
 				generated_function_name = self.decoder.generate_function_name(
@@ -39,11 +39,13 @@ class App:
 						definition.type,
 						function
 					)
+					print(parameter)
 					prompt_token_ids = self.llm.encode(system_prompt)
 					value = self.decoder.generate_parameter_value(
 						user_input.prompt,
 						prompt_token_ids,
-						definition.type
+						definition.type,
+						(function.name, parameter)
 					)
 					generated_parameters[parameter] = value
 				

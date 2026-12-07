@@ -4,19 +4,19 @@ from math import isfinite
 import re
 from typing import List, Set
 
+from src.errors import CallMeMaybeError
 from src.core.decoders.base_decoder import DecoderBase
 from src.core.llm_core import LLM
 from src.core.vocab_processor import VocabProcessor
-from src.errors import CallMeMaybeError
 
 
 class NumberDecoder(DecoderBase):
     """Generate numeric parameters using vocabulary and prefix constraints."""
 
-    def __init__(self, llm: LLM) -> None:
-        """Prepare numeric vocabulary while reusing the existing model."""
+    def __init__(self, llm: LLM, vocab: VocabProcessor) -> None:
+        """Reuse the shared vocabulary prepared by the parent decoder."""
         super().__init__(llm)
-        self.vocab = VocabProcessor(llm)
+        self.vocab = vocab
         self.stop_token_ids: Set[int] = set()
         if self.vocab.end_token_id is not None:
             self.stop_token_ids.add(self.vocab.end_token_id)
