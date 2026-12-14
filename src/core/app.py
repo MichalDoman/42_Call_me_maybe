@@ -17,7 +17,7 @@ class App:
 
 	def run(self) -> None:
 		try:
-			for user_input in self.prompts[8:11]:
+			for user_input in self.prompts:
 				system_prompt = prompt_function_name_build(user_input.prompt, self.functions)
 				prompt_token_ids = self.llm.encode(system_prompt)
 				generated_function_name = self.decoder.generate_function_name(

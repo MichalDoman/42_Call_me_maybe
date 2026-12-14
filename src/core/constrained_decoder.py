@@ -47,6 +47,22 @@ class ConstrainedDecoder(DecoderBase):
             if parameter_key[1] in FREE_TEXT_PARAMETER_INSTRUCTIONS:
                 return self.free_decoder.generate_freely(prompt_token_ids)
 
+            if parameter_key == ("fn_format_template", "template"):
+                prefix, separator, template = user_input.partition(":")
+                prefix = " ".join(prefix.lower().split())
+                if separator and prefix in (
+                    "template",
+                    "format template",
+                    "format the template",
+                    "format the following template",
+                ):
+                    if template.startswith((" ", "\t")):
+                        template = template[1:]
+                    return self.list_decoder.generate_from_list(
+                        prompt_token_ids,
+                        [template],
+                    )
+
             return self.list_decoder.generate_from_list(
                 prompt_token_ids,
                 self.list_decoder.get_content(user_input)

@@ -11,7 +11,17 @@ FREE_TEXT_PARAMETER_INSTRUCTIONS = {
     ),
 }
 
-STRING_PARAMETERS_INSTRUCTIONS = {
+PARAMETER_INSTRUCTIONS = {
+    ("fn_get_square_root", "a"): (
+        "Copy the value being square-rooted. "
+        "For 'square root of 81', the input argument is 81."
+    ),
+    ("fn_multiply_numbers", "a"): (
+        "Copy the first factor, in the order the two numbers appear in the request."
+    ),
+    ("fn_multiply_numbers", "b"): (
+        "Copy the second factor, in the order the two numbers appear in the request."
+    ),
     ("fn_substitute_string_with_regex", "source_string"): (
         "Return the complete original text to be modified. "
         "Preserve spaces and punctuation."
@@ -22,6 +32,14 @@ STRING_PARAMETERS_INSTRUCTIONS = {
     ("fn_execute_sql_query", "database"): (
         "Return only the database name."
         "Example: system|"
+    ),
+    ("fn_read_file", "path"): (
+        "Copy the entire file path exactly, including drive letters, colons, "
+        "slashes, and backslashes."
+    ),
+    ("fn_read_file", "encoding"): (
+        "Copy the name of the requested text encoding, in full, "
+        "including any hyphens and digits."
     ),
     ("fn_format_template", "template"): (
         "Return the complete template after 'Format template:'. "

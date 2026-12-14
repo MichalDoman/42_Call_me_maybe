@@ -1,7 +1,7 @@
 import json
 from typing import List, Dict
 
-from src.settings import FREE_TEXT_PARAMETER_INSTRUCTIONS, STRING_PARAMETERS_INSTRUCTIONS
+from src.settings import FREE_TEXT_PARAMETER_INSTRUCTIONS, PARAMETER_INSTRUCTIONS
 from src.core.models import FunctionDefinition
 
 
@@ -26,7 +26,6 @@ FREE_TEXT_EXAMPLES = {
     "regex": (
         ('Replace all integers in "A 17 B 22" with X', r"\d+"),
         ('Replace every vowel in "A blue sky" with a dash', "[AEIOUaeiou]"),
-        ('Replace all vowels except for uppercase "A" in "A blue sky" with a dash', "[EIOUaeiou]"),
         ('In "The red car", substitute the word "red" with "blue"', r"\bred\b"),
         ('Replace all commas in "one,two,three" with an asterisk', ","),
     ),
@@ -123,12 +122,9 @@ def prompt_parameters_build(
     else:
         type_instruction = TYPE_INSTRUCTIONS[parameter_type]
 
-    if (function.name, parameter_name) in STRING_PARAMETERS_INSTRUCTIONS:
-        type_instruction += (
-            "Parameter instructions:\n"
-            + STRING_PARAMETERS_INSTRUCTIONS[(function.name, parameter_name)]
-            + "\n"
-        )
+    parameter_instruction = PARAMETER_INSTRUCTIONS.get((function.name, parameter_name))
+    if parameter_instruction:
+        type_instruction += f"Parameter instructions:\n{parameter_instruction}\n"
 
     return (
         f"{DECODING_SPECIFICATIONS['list']}"
