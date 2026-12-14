@@ -4,8 +4,9 @@ from src.errors import CallMeMaybeError
 from src.core.llm_core import LLM
 from src.core.models import FunctionDefinition
 from src.core.decoders.base_decoder import DecoderBase
-from src.core.decoders.number_decoder import NumberDecoder
+from src.core.decoders.free_decoder import FreeDecoder
 from src.core.decoders.list_decoder import ListDecoder
+from src.core.decoders.number_decoder import NumberDecoder
 from src.core.vocab_processor import VocabProcessor
 
 
@@ -15,6 +16,7 @@ class ConstrainedDecoder(DecoderBase):
         self.vocab = VocabProcessor(llm)
         self.number_decoder = NumberDecoder(llm, self.vocab)
         self.list_decoder = ListDecoder(llm)
+        self.free_decoder = FreeDecoder(llm, self.vocab)
 
     def generate_function_name(
         self,
@@ -23,30 +25,6 @@ class ConstrainedDecoder(DecoderBase):
     ) -> str:
         return self.list_decoder.generate_function_name(
             prompt_token_ids, functions,
-        )
-
-    def generate_freely(
-        self,
-        prompt_token_ids: List[int],
-        max_tokens: int = 64,
-    ) -> str:
-        generated_tokens: List[int] = []
-
-        for _ in range(max_tokens):
-            input_ids = prompt_token_ids + generated_tokens
-            logits = self.llm.get_logits(input_ids)
-
-            next_token = max(
-                range(len(logits)),
-                key=lambda token_id: logits[token_id],
-            )
-            generated_tokens.append(next_token)
-
-            if next_token in self.vocab.pipe_end_token_ids:
-                return self.llm.decode(generated_tokens).removesuffix("|")
-
-        raise CallMeMaybeError(
-            "LLM did not finish text generation before the token limit."
         )
 
     def generate_parameter_value(
@@ -66,7 +44,7 @@ class ConstrainedDecoder(DecoderBase):
 
         if parameter_type == "string":
             if parameter_key[1] == "regex":
-                return self.generate_freely(prompt_token_ids)
+                return self.free_decoder.generate_freely(prompt_token_ids)
 
             return self.list_decoder.generate_from_list(
                 prompt_token_ids,
