@@ -46,5 +46,5 @@ class VocabProcessor:
 			if token == "|":
 				self.end_token_id = token_id
 
-			if token.endswith("|"):
+			if "|" in token:
 				self.pipe_end_token_ids.add(token_id)

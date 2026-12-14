@@ -3,17 +3,18 @@ from pathlib import Path
 PROMPTS_PATH = Path("data/input/function_calling_tests.json")
 FUNCTIONS_PATH = Path("data/input/functions_definition.json")
 
+FREE_TEXT_PARAMETER_INSTRUCTIONS = {
+    "regex": "Write the Python regex that matches what the request asks to replace.",
+    "replacement": (
+        "Write the text to insert for each match. "
+        "Convert named symbols to literal characters."
+    ),
+}
+
 STRING_PARAMETERS_INSTRUCTIONS = {
     ("fn_substitute_string_with_regex", "source_string"): (
         "Return the complete original text to be modified. "
         "Preserve spaces and punctuation."
-    ),
-    ("fn_substitute_string_with_regex", "regex"): (
-        "Return a Python regular expression matching the text or category "
-        "the user asks to replace. Derive the regex if it is not written literally."
-    ),
-    ("fn_substitute_string_with_regex", "replacement"): (
-        "Return only the replacement text requested after words such as 'with' or 'to'."
     ),
     ("fn_execute_sql_query", "query"): (
         "Return the complete SQL query, including spaces, punctuation, and SQL keywords."

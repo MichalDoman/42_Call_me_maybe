@@ -8,6 +8,7 @@ from src.core.decoders.free_decoder import FreeDecoder
 from src.core.decoders.list_decoder import ListDecoder
 from src.core.decoders.number_decoder import NumberDecoder
 from src.core.vocab_processor import VocabProcessor
+from src.settings import FREE_TEXT_PARAMETER_INSTRUCTIONS
 
 
 class ConstrainedDecoder(DecoderBase):
@@ -43,7 +44,7 @@ class ConstrainedDecoder(DecoderBase):
             return self.number_decoder.generate_integer(prompt_token_ids)
 
         if parameter_type == "string":
-            if parameter_key[1] == "regex":
+            if parameter_key[1] in FREE_TEXT_PARAMETER_INSTRUCTIONS:
                 return self.free_decoder.generate_freely(prompt_token_ids)
 
             return self.list_decoder.generate_from_list(

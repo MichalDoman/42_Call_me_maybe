@@ -36,7 +36,9 @@ class FreeDecoder(DecoderBase):
                 text = self.llm.decode(generated_tokens)
                 if text is None:
                     raise CallMeMaybeError("LLM did not decode generated text.")
-                return text.removesuffix("|")
+                value, delimiter, _ = text.partition("|")
+                if delimiter:
+                    return value
 
         raise CallMeMaybeError(
             "LLM did not finish text generation before the token limit."
